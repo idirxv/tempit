@@ -1,0 +1,7 @@
+[advisories]
+ignore = [
+    # humantime is unmaintained (it wraps chrono). It only reaches us through
+    # the `trycmd` dev-dependency and never ships in the binary. Drop this once
+    # trycmd stops depending on it.
+    "RUSTSEC-2026-0542",
+]

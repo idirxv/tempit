@@ -1,6 +1,6 @@
 //! Pure-Rust human-readable byte size and relative time formatters.
 
-use chrono::Duration;
+use jiff::SignedDuration;
 
 /// Format a byte count using binary units (`0 Bytes`, `1 Byte`, `1.5 KiB`, ...).
 pub fn format_size_binary(bytes: u64) -> String {
@@ -21,8 +21,8 @@ pub fn format_size_binary(bytes: u64) -> String {
 }
 
 /// Format a duration as a human-readable relative age (`now`, `a minute ago`, `3 hours ago`, ...).
-pub fn format_natural_time(delta: Duration) -> String {
-    let secs = delta.num_seconds();
+pub fn format_natural_time(delta: SignedDuration) -> String {
+    let secs = delta.as_secs();
     if secs <= 0 {
         return "now".to_string();
     }
@@ -84,16 +84,46 @@ mod tests {
 
     #[test]
     fn natural_time_formatting() {
-        assert_eq!(format_natural_time(Duration::seconds(0)), "now");
-        assert_eq!(format_natural_time(Duration::seconds(1)), "a second ago");
-        assert_eq!(format_natural_time(Duration::seconds(42)), "42 seconds ago");
-        assert_eq!(format_natural_time(Duration::seconds(65)), "a minute ago");
-        assert_eq!(format_natural_time(Duration::minutes(5)), "5 minutes ago");
-        assert_eq!(format_natural_time(Duration::hours(1)), "an hour ago");
-        assert_eq!(format_natural_time(Duration::hours(3)), "3 hours ago");
-        assert_eq!(format_natural_time(Duration::days(1)), "a day ago");
-        assert_eq!(format_natural_time(Duration::days(4)), "4 days ago");
-        assert_eq!(format_natural_time(Duration::days(40)), "a month ago");
-        assert_eq!(format_natural_time(Duration::days(400)), "a year ago");
+        assert_eq!(format_natural_time(SignedDuration::from_secs(0)), "now");
+        assert_eq!(
+            format_natural_time(SignedDuration::from_secs(1)),
+            "a second ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_secs(42)),
+            "42 seconds ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_secs(65)),
+            "a minute ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_mins(5)),
+            "5 minutes ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_hours(1)),
+            "an hour ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_hours(3)),
+            "3 hours ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_hours(24)),
+            "a day ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_hours(4 * 24)),
+            "4 days ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_hours(40 * 24)),
+            "a month ago"
+        );
+        assert_eq!(
+            format_natural_time(SignedDuration::from_hours(400 * 24)),
+            "a year ago"
+        );
     }
 }

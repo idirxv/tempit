@@ -290,7 +290,7 @@ mod tests {
 
     #[test]
     fn get_most_recent_path_uses_created_timestamp() {
-        use chrono::NaiveDate;
+        use jiff::civil::date;
 
         let base =
             std::env::temp_dir().join(format!("tempit_mgr_recent_ts_{}", std::process::id()));
@@ -304,20 +304,14 @@ mod tests {
         mgr.storage
             .add_directory(DirectoryInfo {
                 path: dir_new.clone(),
-                created: NaiveDate::from_ymd_opt(2026, 6, 1)
-                    .unwrap()
-                    .and_hms_opt(12, 0, 0)
-                    .unwrap(),
+                created: date(2026, 6, 1).at(12, 0, 0, 0),
                 prefix: "new".to_string(),
             })
             .unwrap();
         mgr.storage
             .add_directory(DirectoryInfo {
                 path: dir_old.clone(),
-                created: NaiveDate::from_ymd_opt(2026, 1, 1)
-                    .unwrap()
-                    .and_hms_opt(12, 0, 0)
-                    .unwrap(),
+                created: date(2026, 1, 1).at(12, 0, 0, 0),
                 prefix: "old".to_string(),
             })
             .unwrap();

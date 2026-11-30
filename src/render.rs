@@ -38,7 +38,7 @@ pub fn render_entries_to<W: Write>(
 
     for (i, (info, stats)) in entries.iter().enumerate() {
         let idx_cell = Cell::new((i + 1).to_string()).set_alignment(CellAlignment::Right);
-        let created_str = info.created.format("%Y-%m-%d %H:%M").to_string();
+        let created_str = info.created.strftime("%Y-%m-%d %H:%M").to_string();
         let contents_str = format!("{} files, {} dirs", stats.file_count, stats.dir_count);
 
         let mut name_cell = Cell::new(&info.prefix);
@@ -93,7 +93,7 @@ pub fn render_entries_to<W: Write>(
 mod tests {
     use std::path::PathBuf;
 
-    use chrono::NaiveDateTime;
+    use jiff::civil::date;
 
     use super::*;
 
@@ -126,8 +126,7 @@ mod tests {
 
         let info = DirectoryInfo {
             path: PathBuf::from("/tmp/demo_1234abcd"),
-            created: NaiveDateTime::parse_from_str("2026-11-21T12:00:00", "%Y-%m-%dT%H:%M:%S")
-                .unwrap(),
+            created: date(2026, 11, 21).at(12, 0, 0, 0),
             prefix: "demo".to_string(),
         };
         let stats = DirectoryStats {
@@ -151,11 +150,7 @@ mod tests {
             (
                 DirectoryInfo {
                     path: PathBuf::from("/tmp/short_1234"),
-                    created: NaiveDateTime::parse_from_str(
-                        "2026-11-21T12:00:00",
-                        "%Y-%m-%dT%H:%M:%S",
-                    )
-                    .unwrap(),
+                    created: date(2026, 11, 21).at(12, 0, 0, 0),
                     prefix: "a".to_string(),
                 },
                 DirectoryStats {
@@ -169,11 +164,7 @@ mod tests {
             (
                 DirectoryInfo {
                     path: PathBuf::from("/tmp/longer_prefix_abcd5678"),
-                    created: NaiveDateTime::parse_from_str(
-                        "2026-11-18T09:30:00",
-                        "%Y-%m-%dT%H:%M:%S",
-                    )
-                    .unwrap(),
+                    created: date(2026, 11, 18).at(9, 30, 0, 0),
                     prefix: "longer_prefix".to_string(),
                 },
                 DirectoryStats {

@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use chrono::Local;
+use jiff::ZonedDateTime;
 
 use crate::humanize::{format_natural_time, format_size_binary};
 use crate::models::{DirectoryInfo, DirectoryStats};
@@ -44,8 +44,9 @@ pub fn calculate_stats(dir_info: &DirectoryInfo) -> Option<DirectoryStats> {
         return None;
     }
     let (file_count, dir_count, size_bytes) = walk_stats(&dir_info.path);
-    let now = Local::now().naive_local();
-    let delta = now.signed_duration_since(dir_info.created);
+    let delta = ZonedDateTime::now()
+        .datetime()
+        .duration_since(dir_info.created);
     Some(DirectoryStats {
         size_bytes,
         human_size: format_size_binary(size_bytes),
@@ -63,7 +64,7 @@ mod tests {
     fn missing_dir_returns_none() {
         let info = DirectoryInfo {
             path: std::env::temp_dir().join("tempit_definitely_missing_dir_xyz"),
-            created: Local::now().naive_local(),
+            created: ZonedDateTime::now().datetime(),
             prefix: "missing".to_string(),
         };
         assert!(calculate_stats(&info).is_none());
@@ -79,7 +80,7 @@ mod tests {
 
         let info = DirectoryInfo {
             path: root.clone(),
-            created: Local::now().naive_local(),
+            created: ZonedDateTime::now().datetime(),
             prefix: "test".to_string(),
         };
         let stats = calculate_stats(&info).unwrap();
@@ -119,7 +120,7 @@ mod tests {
     fn stats_for(path: &Path) -> DirectoryStats {
         let info = DirectoryInfo {
             path: path.to_path_buf(),
-            created: Local::now().naive_local(),
+            created: ZonedDateTime::now().datetime(),
             prefix: "test".to_string(),
         };
         calculate_stats(&info).unwrap()

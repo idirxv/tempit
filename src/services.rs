@@ -5,7 +5,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use chrono::Local;
+use jiff::ZonedDateTime;
 
 use crate::models::DirectoryInfo;
 
@@ -43,7 +43,7 @@ impl DirectoryService {
         fs::create_dir(&temp_dir)?;
         Ok(DirectoryInfo {
             path: temp_dir,
-            created: Local::now().naive_local(),
+            created: ZonedDateTime::now().datetime(),
             prefix: prefix.to_string(),
         })
     }
