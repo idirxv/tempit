@@ -53,6 +53,8 @@ jobs:
     permissions:
       contents: read
       checks: write
+      # Scheduled runs report advisories by opening issues.
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: taiki-e/install-action@cargo-audit
